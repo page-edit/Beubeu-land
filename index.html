@@ -171,6 +171,31 @@
     .ad-float .ad-tag { display:block; font-size:8px; letter-spacing:.6px; text-transform:uppercase; color:#a1a1aa; margin-bottom:1px; }
     .ad-float .ad-cta { flex-shrink:0; background:var(--orange); color:#111; font-weight:800; font-size:10px; border-radius:999px; padding:6px 9px; white-space:nowrap; display:flex; align-items:center; gap:4px; }
     .ad-float .ad-close { position:absolute; top:-7px; right:-5px; width:19px; height:19px; border-radius:50%; border:1px solid #3f3f46; background:#18181b; color:#a1a1aa; font-size:9px; display:grid; place-items:center; cursor:pointer; padding:0; }
+    /* ---- Accès limité : 3 minutes offertes, puis 20 € pour devenir VIP ---- */
+    .brand-wrap { display:flex; align-items:center; gap:7px; flex-shrink:0; }
+    .vip-chip { display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:999px; background:linear-gradient(135deg,#f59e0b,#f97316); color:#111; font-size:9px; font-weight:900; letter-spacing:.4px; }
+    .vip-chip[hidden] { display:none; }
+    .trial-bar { display:none; width:min(100%,520px); flex-shrink:0; align-items:center; justify-content:center; gap:6px; padding:5px 10px; background:linear-gradient(90deg,rgba(249,115,22,.18),rgba(254,44,85,.18)); border-top:1px solid rgba(249,115,22,.35); border-bottom:1px solid rgba(249,115,22,.35); color:#fed7aa; font-size:11px; font-weight:700; text-align:center; }
+    .trial-bar.show { display:flex; }
+    .trial-bar b { color:#fb923c; font-variant-numeric:tabular-nums; }
+    .time-gate { position:fixed; inset:0; z-index:39; display:none; align-items:flex-start; justify-content:center; padding:18px; overflow-y:auto; -webkit-overflow-scrolling:touch; background:radial-gradient(circle at 50% 15%, #331507 0%, #0b0b0e 58%); }
+    .time-gate.show { display:flex; }
+    .time-card { margin:auto; width:min(400px,100%); padding:26px 20px 20px; border-radius:24px; border:1px solid rgba(249,115,22,.5); background:linear-gradient(180deg,#1c1210,#131316); text-align:center; box-shadow:0 24px 80px #000c; }
+    .time-lock { width:58px; height:58px; margin:0 auto 12px; border-radius:50%; display:grid; place-items:center; background:rgba(249,115,22,.16); border:1px solid rgba(249,115,22,.5); color:#fb923c; font-size:24px; }
+    .time-badge { display:inline-block; padding:4px 10px; border-radius:999px; background:#7f1d1d; color:#fecaca; font-size:10px; font-weight:800; letter-spacing:.5px; text-transform:uppercase; margin-bottom:10px; }
+    .time-card h1 { margin:0 0 9px; font-size:21px; line-height:1.2; }
+    .time-card p { margin:0 0 14px; color:#d4d4d8; font-size:13px; line-height:1.5; }
+    .time-card p b { color:#fdba74; }
+    .time-counter { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 auto 15px; padding:8px 12px; width:fit-content; border-radius:999px; background:#09090b; border:1px solid #3f3f46; color:#e4e4e7; font-size:12px; font-weight:700; }
+    .time-counter b { color:#fb923c; font-variant-numeric:tabular-nums; }
+    .time-price { font-size:36px; font-weight:900; letter-spacing:-1.2px; line-height:1; color:#fff; margin:0 0 13px; }
+    .time-price span { font-size:13px; font-weight:700; letter-spacing:0; color:#a1a1aa; }
+    .time-pay { font-size:14px; padding:14px 16px; box-shadow:0 10px 26px rgba(249,115,22,.35); }
+    .time-perks { list-style:none; margin:15px 0 12px; padding:0; text-align:left; }
+    .time-perks li { display:flex; align-items:flex-start; gap:8px; color:#e4e4e7; font-size:12px; line-height:1.4; padding:4px 0; }
+    .time-perks i { color:#fb923c; margin-top:2px; }
+    .time-card .time-note { margin:0; color:#a1a1aa; font-size:10.5px; line-height:1.45; }
+    .time-card .time-note + .time-note { margin-top:6px; }
     @media(max-width:450px){ .admin-stats{grid-template-columns:1fr 1fr 1fr}.admin-stat strong{font-size:18px}.admin-page{padding:12px} }
     @media (max-width:599px) { .topbar { padding-left:40px; } } /* laisse la place au petit bouton admin en haut à gauche */
     @media (max-width:380px) { .brand { font-size:16px; } .top-btn { padding:7px 8px; font-size:10px; gap:4px; } .top-actions { gap:5px; } }
@@ -178,9 +203,10 @@
     /* PC : cadre type téléphone, centré dans l'écran */
     @media (min-width:900px) and (min-height:560px) {
       .app { justify-content:center; padding:14px 0; }
-      .topbar, .tabs, .feed, .comments-sheet { width:min(100%,440px); }
+      .topbar, .tabs, .trial-bar, .feed, .comments-sheet { width:min(100%,440px); }
       .topbar { padding-left:14px; }
       .feed { flex:0 1 auto; height:calc(100dvh - 130px); border:6px solid #18181b; border-radius:28px; box-shadow:0 25px 70px rgba(0,0,0,.6); }
+      .app.has-trial .feed { height:calc(100dvh - 158px); }
       .ad-float { top:106px; }
     }
   </style>
@@ -196,9 +222,29 @@
     <div class="legal">En continuant, tu confirmes avoir l’âge légal requis dans ton pays.</div>
   </div>
 </div>
+<div class="time-gate" id="timeGate" role="dialog" aria-modal="true" aria-labelledby="timeGateTitle">
+  <div class="time-card">
+    <div class="time-lock"><i class="fa-solid fa-lock"></i></div>
+    <div class="time-badge">Temps écoulé</div>
+    <h1 id="timeGateTitle">Ton accès gratuit est terminé</h1>
+    <p>Tu as eu accès à <b>tout le site</b> gratuitement pendant <b>3 minutes</b>. Pour continuer et garder l’accès entier, paie <b>20 €/mois</b> et deviens VIP.</p>
+    <div class="time-counter"><i class="fa-solid fa-hourglass-end"></i> Temps imparti : <b id="timeGateLeft">0:00</b></div>
+    <div class="time-price">20 €<span> /mois</span></div>
+    <button class="orange-btn time-pay" id="timePayBtn" type="button"><i class="fa-solid fa-crown"></i> Payer 20 €/mois et devenir VIP</button>
+    <ul class="time-perks">
+      <li><i class="fa-solid fa-check"></i> Accès à tout le site, sans la limite de 3 minutes</li>
+      <li><i class="fa-solid fa-check"></i> Toutes les vidéos et la page Modèles</li>
+      <li><i class="fa-solid fa-check"></i> Badge VIP, comme les membres VIP</li>
+    </ul>
+    <p class="time-note">Paiement sécurisé sur Stripe (abonnement mensuel, résiliable). Après paiement, le site se débloque tout seul et devient totalement accessible, comme pour un VIP.</p>
+  </div>
+</div>
 <div class="app">
   <header class="topbar">
-    <div class="brand">beubeu<span>land</span></div>
+    <div class="brand-wrap">
+      <div class="brand">beubeu<span>land</span></div>
+      <span class="vip-chip" id="vipChip" hidden><i class="fa-solid fa-crown"></i> VIP</span>
+    </div>
     <div class="top-actions">
       <button class="top-btn" id="modelsBtn" type="button"><i class="fa-solid fa-star"></i> Modèles</button>
       <button class="top-btn" id="telegramBtn"><i class="fa-brands fa-telegram"></i> Telegram</button>
@@ -209,6 +255,8 @@
     <button class="tab active" data-tab="foryou" type="button">Pour toi</button>
     <button class="tab" data-tab="following" type="button">Abonnements</button>
   </nav>
+
+  <div class="trial-bar" id="trialBar" role="status" aria-live="polite"><i class="fa-solid fa-hourglass-half"></i> Accès complet gratuit — encore <b id="trialLeft">3:00</b></div>
 
   <main class="feed" id="feed"></main>
   <div class="ad-float" id="tgAd" role="complementary" aria-label="Publicité">
@@ -342,6 +390,7 @@
   const VIDEOS_CACHE_KEY = 'beubeuland_videos_cache';
   const R2_PUBLIC_BASE_URL = 'https://pub-00c98d5ab1b2428b9b2e58746009f991.r2.dev';
   const DEV_CODE = 'sil55201';
+  const VIP_PRICE_URL = 'https://buy.stripe.com/eVq4gy7q8gA260bc2Wew81f';
   const VERIFY_CHECKOUT_URL = 'https://europe-west1-beubeuland-77cab.cloudfunctions.net/verifyCheckout';
   const feed = document.getElementById('feed');
   const paywall = document.getElementById('paywall');
@@ -658,6 +707,8 @@
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
     const slide=entry.target;
     if (slide.classList.contains('locked')) return;
+    // Site bloqué (temps gratuit écoulé) : aucune vidéo ne se lance derrière le message.
+    if (document.getElementById('timeGate').classList.contains('show')) { const v = slide.querySelector('video'); if (v) v.pause(); return; }
     if (entry.isIntersecting && entry.intersectionRatio >= .65) {
       const video = prepareVideo(slide, 'auto');
       if (!video) return;
@@ -974,9 +1025,7 @@
     }
   };
   document.getElementById('subscribeBtn').onclick = () => {
-    const stripeUrl = 'https://buy.stripe.com/eVq9AS7q83Ng74f5Eyew80t';
-    if (stripeUrl.includes('REMPLACE')) alert('Remplace d’abord le lien Stripe dans le fichier HTML.');
-    else window.open(stripeUrl, '_blank', 'noopener');
+    window.open(VIP_PRICE_URL, '_blank', 'noopener');
   };
   const devModal=document.getElementById('devModal');
   const devCode=document.getElementById('devCode');
@@ -1053,9 +1102,10 @@
     setAdmin(false);
     closeAdmin();
     devModal.classList.remove('show');
+    refreshAccessGate();
   };
   function checkCode(){
-    if(devCode.value.trim()===DEV_CODE){ localStorage.setItem('beubeuland_devmode','true'); setAdmin(true); devModal.classList.remove('show'); openAdmin(); }
+    if(devCode.value.trim()===DEV_CODE){ localStorage.setItem('beubeuland_devmode','true'); setOwner(); setAdmin(true); devModal.classList.remove('show'); refreshAccessGate(); openAdmin(); }
     else { alert('Code incorrect.'); devCode.select(); }
   }
   document.getElementById('devBtn').onclick=()=>{devModal.classList.add('show');devCode.value='';document.getElementById('adminStatus').style.display='none';setTimeout(()=>devCode.focus(),50);};
@@ -1087,6 +1137,7 @@
       if(!response.ok || !data.customToken) throw new Error(data.error||'Paiement non confirmé');
       await firebaseAuth.signInWithCustomToken(data.customToken);
       localStorage.setItem('beubeuland_premium','true');
+      refreshAccessGate();
       if(allVideos.length) renderVideos(allVideos);
       history.replaceState({},document.title,location.pathname);
       alert('Paiement confirmé : le mode Premium est activé.');
@@ -1100,12 +1151,14 @@
     // Le feed est préparé immédiatement derrière l’avertissement, afin qu’il soit
     // déjà disponible dès que la personne confirme son âge.
     loadVideos();
-    if(verified){ gate.classList.add('hidden'); verifyStripeReturn(); return; }
+    if(verified){ gate.classList.add('hidden'); startTrial(); refreshAccessGate(); verifyStripeReturn(); return; }
     localStorage.removeItem('beubeuland_age_verified');
     localStorage.removeItem('beubeuland_age_verified_at');
     document.getElementById('confirmAge').onclick=()=>{
       localStorage.setItem('beubeuland_age_verified_at', String(Date.now()));
       gate.classList.add('hidden');
+      startTrial();
+      refreshAccessGate();
       verifyStripeReturn();
     };
     document.getElementById('leaveAge').onclick=()=>{
@@ -1139,6 +1192,7 @@
       || modelsPage.classList.contains('show')
       || commentsSheet.classList.contains('show')
       || !!document.querySelector('.modal.show')
+      || document.getElementById('timeGate').classList.contains('show')
       || !document.getElementById('ageGate').classList.contains('hidden');
   }
   document.getElementById('tgAdClose').onclick = (e) => { e.preventDefault(); tgAd.classList.remove('show'); tgAdHideAt = 0; };
@@ -1161,6 +1215,92 @@
     tgAd.classList.add('show');
     tgAdHideAt = now + TG_AD_SHOW_MS;
     tgAdNextAt = now + TG_AD_EVERY_MS;
+  }, 1000);
+  // ===== Accès limité : 3 minutes offertes, puis blocage et paiement unique de 20 € (VIP) =====
+  const TRIAL_KEY = 'beubeuland_trial_start';
+  const TRIAL_MS = 3 * 60 * 1000;
+  const timeGate = document.getElementById('timeGate');
+  const trialBar = document.getElementById('trialBar');
+  const trialLeft = document.getElementById('trialLeft');
+  const timeGateLeft = document.getElementById('timeGateLeft');
+  const vipChip = document.getElementById('vipChip');
+  const appEl = document.querySelector('.app');
+  let trialStartedAt = 0;
+  try { trialStartedAt = Number(localStorage.getItem(TRIAL_KEY) || 0) || 0; } catch(e) {}
+  // Téléphone de la propriétaire : VIP automatique et permanent, sans code à retaper.
+  const OWNER_KEY = 'beubeuland_owner';
+  function isOwner(){
+    try { if(localStorage.getItem(OWNER_KEY) === 'true') return true; } catch(e) {}
+    try { return /(^|; )beubeuland_owner=true(;|$)/.test(document.cookie); } catch(e) { return false; }
+  }
+  function setOwner(){
+    try { localStorage.setItem(OWNER_KEY, 'true'); } catch(e) {}
+    try { document.cookie = OWNER_KEY + '=true; max-age=315360000; path=/; SameSite=Lax'; } catch(e) {}
+  }
+  // Lien secret à mettre en favori sur le téléphone : .../index.html#owner=sil55201
+  try {
+    const ownerToken = (location.hash.match(/owner=([^&]+)/) || [])[1] || new URLSearchParams(location.search).get('owner');
+    if(ownerToken === DEV_CODE){ setOwner(); history.replaceState({}, document.title, location.pathname); }
+  } catch(e) {}
+  function isVipUser(){
+    try { if(localStorage.getItem('beubeuland_premium') === 'true') return true; } catch(e) {}
+    return isOwner();
+  }
+  function hasFullAccess(){
+    if(isVipUser()) return true;
+    try { return localStorage.getItem('beubeuland_devmode') === 'true'; } catch(e) { return false; }
+  }
+  function trialLeftMs(){ return TRIAL_MS - (Date.now() - trialStartedAt); }
+  function fmtCountdown(ms){ const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function pauseAllVideos(){ document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch(e) {} }); }
+  function startTrial(){
+    if(trialStartedAt) return;
+    trialStartedAt = Date.now();
+    try { localStorage.setItem(TRIAL_KEY, String(trialStartedAt)); } catch(e) {}
+  }
+  function blockSiteEntirely(){
+    if(timeGate.classList.contains('show')) return;
+    timeGate.classList.add('show');
+    trialBar.classList.remove('show');
+    appEl.classList.remove('has-trial');
+    modelsPage.classList.remove('show');
+    closeComments();
+    tgAd.classList.remove('show');
+    document.querySelectorAll('.modal.show').forEach(m => { if(m.id !== 'devModal') m.classList.remove('show'); });
+    paywall.classList.remove('show');
+    pauseAllVideos();
+    timeGate.scrollTop = 0;
+  }
+  function refreshAccessGate(){
+    // VIP ou admin : accès total, aucun blocage ni compte à rebours.
+    if(hasFullAccess()){
+      timeGate.classList.remove('show');
+      trialBar.classList.remove('show');
+      appEl.classList.remove('has-trial');
+      vipChip.hidden = !isVipUser();
+      return;
+    }
+    vipChip.hidden = true;
+    if(!trialStartedAt) return;
+    const left = trialLeftMs();
+    if(left > 0){
+      timeGate.classList.remove('show');
+      trialBar.classList.add('show');
+      appEl.classList.add('has-trial');
+      trialLeft.textContent = fmtCountdown(left);
+    } else {
+      timeGateLeft.textContent = '0:00';
+      blockSiteEntirely();
+    }
+  }
+  document.getElementById('timePayBtn').onclick = () => {
+    window.open(VIP_PRICE_URL, '_blank', 'noopener');
+  };
+  // Le compte à rebours se met à jour chaque seconde ; à zéro, le site est bloqué.
+  setInterval(() => {
+    if(!trialStartedAt || hasFullAccess()) return;
+    refreshAccessGate();
+    if(timeGate.classList.contains('show')) pauseAllVideos();
   }, 1000);
   initAgeGate();
 </script>
