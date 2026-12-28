@@ -5,26 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Beubeuland • TikTok</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="dns-prefetch" href="https://raw.githubusercontent.com">
   <style>
     :root { --orange:#f97316; --red:#fe2c55; --bg:#09090b; --panel:#18181b; --muted:#a1a1aa; }
     * { box-sizing:border-box; }
     html,body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:#fff; font-family:Inter,system-ui,-apple-system,sans-serif; }
     button,input { font:inherit; }
-    .app { width:100%; height:100dvh; min-height:0; max-height:100dvh; overflow:hidden; display:flex; flex-direction:column; align-items:center; }
+    .app { position:relative; width:100%; height:100dvh; min-height:0; max-height:100dvh; overflow:hidden; display:flex; flex-direction:column; align-items:center; }
     body { overscroll-behavior:none; overflow:hidden; }
     @media (min-width:600px) { body { overflow:hidden; } }
-    .topbar { width:min(100%,520px); height:48px; display:flex; align-items:center; justify-content:space-between; padding:7px 14px; flex-shrink:0; }
-    .brand { font-weight:900; font-size:19px; letter-spacing:-1px; }
+    .topbar { width:min(100%,520px); height:48px; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 10px 7px 40px; flex-shrink:0; }
+    .brand { font-weight:900; font-size:19px; letter-spacing:-1px; flex-shrink:0; white-space:nowrap; }
     .brand span { color:#000; background:var(--orange); border-radius:6px; padding:1px 6px; }
-    .top-actions { display:flex; gap:8px; }
-    .top-btn { display:inline-flex; align-items:center; gap:6px; color:#fff; background:#27272a; border:0; border-radius:999px; padding:8px 12px; font-size:11px; cursor:pointer; }
+    .top-actions { display:flex; gap:6px; flex-shrink:0; }
+    .top-btn { display:inline-flex; align-items:center; gap:6px; color:#fff; background:#27272a; border:0; border-radius:999px; padding:8px 11px; font-size:11px; cursor:pointer; white-space:nowrap; }
     .top-btn.upload { background:var(--orange); color:#111; font-weight:800; }
     /* ---- Onglets « Pour toi / Abonnements » (comme TikTok) ---- */
     .tabs { width:min(100%,520px); height:36px; flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:24px; position:relative; z-index:2; }
     .tab { border:0; background:none; color:#71717a; font-size:14px; font-weight:600; cursor:pointer; padding:4px 2px; position:relative; transition:color .15s; }
     .tab.active { color:#fff; font-weight:800; }
     .tab.active::after { content:''; position:absolute; left:50%; bottom:-1px; transform:translateX(-50%); width:22px; height:3px; border-radius:99px; background:var(--orange); }
-    .feed { width:min(100%,520px); flex:1 1 auto; height:calc(100dvh - 84px); min-height:0; max-height:calc(100dvh - 84px); overflow-y:scroll; overflow-x:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior-y:contain; scroll-snap-type:y mandatory; scrollbar-width:none; background:#000; }
+    .feed { width:min(100%,520px); flex:1 1 auto; height:auto; min-height:0; overflow-y:scroll; overflow-x:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior-y:contain; scroll-snap-type:y mandatory; scrollbar-width:none; background:#000; }
     .feed::-webkit-scrollbar { display:none; }
     .slide { position:relative; width:100%; height:100%; min-height:100%; scroll-snap-align:start; scroll-snap-stop:always; overflow:hidden; background:#000; }
     video { width:100%; height:100%; object-fit:cover; display:block; background:#000; }
@@ -99,8 +101,8 @@
     label { display:block; color:var(--muted); font-size:11px; margin:12px 0 6px; }
     input[type=text],input[type=file],select { width:100%; padding:12px; border:1px solid #3f3f46; border-radius:11px; background:#0f0f11; color:#fff; }
     .hint { color:#71717a; font-size:11px; line-height:1.45; margin:13px 0 0; }
-    #devBtn { position:fixed; left:16px; top:16px; z-index:40; width:32px; height:32px; border:1px solid #3f3f46; border-radius:9px; background:#18181bcc; color:#a1a1aa; font-size:11px; font-weight:800; cursor:pointer; }
-    #devBtn:hover { color:#fff; background:#27272a; }
+    #devBtn { position:fixed; left:9px; top:13px; z-index:40; width:23px; height:23px; border:1px solid #3f3f46; border-radius:6px; background:rgba(24,24,27,.55); color:#71717a; font-size:9px; font-weight:800; cursor:pointer; padding:0; line-height:1; opacity:.7; }
+    #devBtn:hover, #devBtn:active { color:#fff; background:#27272a; opacity:1; }
     #devModal .modal-box { max-width:340px; text-align:center; }
     #adminStatus { color:#86efac; font-size:11px; margin-top:12px; display:none; }
     .age-gate { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:22px; background:#09090b; }
@@ -158,9 +160,29 @@
     .comments-input input { flex:1; padding:11px 15px; border:1px solid #3f3f46; border-radius:999px; background:#18181b; color:#fff; }
     .comments-input button { border:0; border-radius:50%; width:42px; height:42px; background:var(--orange); color:#111; cursor:pointer; font-size:15px; flex-shrink:0; }
 
+    /* ---- Petite pub Telegram : discrète, toutes les 50 secondes ---- */
+    .ad-float { position:absolute; top:94px; left:50%; transform:translateX(-50%) translateY(-8px); width:min(calc(100% - 24px), 360px); z-index:20; padding:7px 9px 7px 9px; border-radius:14px; background:linear-gradient(135deg,rgba(24,24,27,.94),rgba(42,20,34,.94)); border:1px solid rgba(249,115,22,.55); box-shadow:0 8px 24px rgba(0,0,0,.65); backdrop-filter:blur(8px); opacity:0; pointer-events:none; transition:opacity .35s ease, transform .35s ease; }
+    .ad-float.show { opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0); }
+    .ad-float .ad-link { display:flex; align-items:center; gap:9px; color:inherit; text-decoration:none; }
+    .ad-float .ad-ico { flex-shrink:0; width:29px; height:29px; border-radius:50%; background:#229ed9; display:grid; place-items:center; color:#fff; font-size:14px; overflow:hidden; }
+    .ad-float .ad-ico img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+    .ad-float .ad-txt { flex:1; min-width:0; font-size:11px; line-height:1.35; }
+    .ad-float .ad-txt b { color:#fdba74; font-weight:800; }
+    .ad-float .ad-tag { display:block; font-size:8px; letter-spacing:.6px; text-transform:uppercase; color:#a1a1aa; margin-bottom:1px; }
+    .ad-float .ad-cta { flex-shrink:0; background:var(--orange); color:#111; font-weight:800; font-size:10px; border-radius:999px; padding:6px 9px; white-space:nowrap; display:flex; align-items:center; gap:4px; }
+    .ad-float .ad-close { position:absolute; top:-7px; right:-5px; width:19px; height:19px; border-radius:50%; border:1px solid #3f3f46; background:#18181b; color:#a1a1aa; font-size:9px; display:grid; place-items:center; cursor:pointer; padding:0; }
     @media(max-width:450px){ .admin-stats{grid-template-columns:1fr 1fr 1fr}.admin-stat strong{font-size:18px}.admin-page{padding:12px} }
-    @media (max-width:599px) { .topbar { padding-left:50px; } } /* laisse la place au bouton admin en haut à gauche */
+    @media (max-width:599px) { .topbar { padding-left:40px; } } /* laisse la place au petit bouton admin en haut à gauche */
+    @media (max-width:380px) { .brand { font-size:16px; } .top-btn { padding:7px 8px; font-size:10px; gap:4px; } .top-actions { gap:5px; } }
     @media (min-width:600px) { .feed { border-left:8px solid #18181b; border-right:8px solid #18181b; border-radius:28px 28px 0 0; } }
+    /* PC : cadre type téléphone, centré dans l'écran */
+    @media (min-width:900px) and (min-height:560px) {
+      .app { justify-content:center; padding:14px 0; }
+      .topbar, .tabs, .feed, .comments-sheet { width:min(100%,440px); }
+      .topbar { padding-left:14px; }
+      .feed { flex:0 1 auto; height:calc(100dvh - 130px); border:6px solid #18181b; border-radius:28px; box-shadow:0 25px 70px rgba(0,0,0,.6); }
+      .ad-float { top:106px; }
+    }
   </style>
 </head>
 <body>
@@ -179,7 +201,6 @@
     <div class="brand">beubeu<span>land</span></div>
     <div class="top-actions">
       <button class="top-btn" id="modelsBtn" type="button"><i class="fa-solid fa-star"></i> Modèles</button>
-      <button class="top-btn" id="forumBtn" type="button" style="display:none"><i class="fa-solid fa-comments"></i> Forum</button>
       <button class="top-btn" id="telegramBtn"><i class="fa-brands fa-telegram"></i> Telegram</button>
     </div>
   </header>
@@ -190,6 +211,14 @@
   </nav>
 
   <main class="feed" id="feed"></main>
+  <div class="ad-float" id="tgAd" role="complementary" aria-label="Publicité">
+    <button class="ad-close" id="tgAdClose" type="button" aria-label="Fermer la publicité"><i class="fa-solid fa-xmark"></i></button>
+    <a class="ad-link" id="tgAdLink" href="https://page-edit.github.io/Exclus/" target="_blank" rel="noopener">
+      <span class="ad-ico"><img id="tgAdImg" alt=""><i class="fa-brands fa-telegram" id="tgAdIco" style="display:none"></i></span>
+      <span class="ad-txt"><span class="ad-tag">Pub · Telegram privé</span><span id="tgAdText"></span></span>
+      <span class="ad-cta">Voir <i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+  </div>
 </div>
 
 <div class="comments-sheet" id="commentsSheet" role="dialog" aria-modal="true">
@@ -242,20 +271,8 @@
       <button class="admin-tab" data-admin-tab="videos">Vidéos</button>
       <button class="admin-tab" data-admin-tab="users">Utilisateurs</button>
       <button class="admin-tab" data-admin-tab="warnings">Avertissements</button>
-      <button class="admin-tab" data-admin-tab="messages">Messages</button>
     </div>
     <div class="admin-card" id="adminContent"></div>
-  </div>
-</div>
-
-<div class="modal" id="forumModal" role="dialog" aria-modal="true">
-  <div class="modal-box" style="max-width:520px;max-height:88vh;display:flex;flex-direction:column">
-    <div class="modal-head"><h2><i class="fa-solid fa-comments" style="color:#f97316"></i> Forum Premium</h2><button class="x" id="closeForum"><i class="fa-solid fa-xmark"></i></button></div>
-    <label for="forumCity">Ville</label>
-    <select id="forumCity" style="width:100%;padding:12px;border:1px solid #3f3f46;border-radius:11px;background:#0f0f11;color:#fff"><option>Bruxelles</option><option>Liège</option><option>Charleroi</option><option>Namur</option><option>Gand</option><option>Anvers</option><option>Bruges</option></select>
-    <div id="forumMessages" style="flex:1;min-height:180px;overflow:auto;margin:12px 0;border:1px solid #27272a;border-radius:12px;padding:10px;background:#0f0f11"><div class="admin-empty">Connexion au forum…</div></div>
-    <div style="display:flex;gap:8px"><input id="forumInput" type="text" placeholder="Écrire un message…" style="flex:1"><button class="orange-btn" id="sendForum" style="width:auto"><i class="fa-solid fa-paper-plane"></i></button></div>
-    <p class="hint">Ne partage jamais ton adresse ou ta position exacte. Signale tout contenu problématique.</p>
   </div>
 </div>
 
@@ -269,7 +286,6 @@
       <li><i class="fa-solid fa-check"></i> Fin du flou et des cadenas</li>
       <li><i class="fa-solid fa-check"></i> Lecture complète sans limite de 2 vidéos</li>
       <li><i class="fa-solid fa-check"></i> Accès aux contenus réservés aux membres</li>
-      <li><i class="fa-solid fa-check"></i> Forum Premium par ville en temps réel</li>
     </ul>
     <!-- Remplace cette URL par ton lien Stripe Checkout -->
     <button class="orange-btn" id="subscribeBtn" type="button"><i class="fa-solid fa-credit-card"></i> S'abonner maintenant</button>
@@ -282,18 +298,16 @@
     <div class="modal-head"><h2><i class="fa-solid fa-cloud-arrow-up" style="color:#f97316"></i> Uploader une vidéo</h2><button class="x" id="closeUpload"><i class="fa-solid fa-xmark"></i></button></div>
     <label for="videoTitle">Titre (facultatif : nom du fichier par défaut)</label>
     <input id="videoTitle" type="text" placeholder="Titre de la vidéo">
-    <label for="videoFile">Fichier(s) vidéo (un ou plusieurs)</label>
+    <label for="videoAuthor">Nom du créateur (facultatif)</label>
+    <input id="videoAuthor" type="text" placeholder="Beubeuland">
+    <label for="ghToken">Clé GitHub (à coller une seule fois, elle reste enregistrée sur ce téléphone)</label>
+    <input id="ghToken" type="text" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="hint" style="margin:6px 0 0">Pour créer la clé : appuie sur <a href="https://github.com/settings/tokens/new?scopes=public_repo&description=Beubeuland%20upload" target="_blank" rel="noopener" style="color:#fb923c">ce lien</a>, connecte-toi à GitHub, la case « public_repo » est déjà cochée, appuie sur « Generate token », puis copie la clé ici.</p>
+    <label for="videoFile">Fichier(s) vidéo (un ou plusieurs, 90 Mo maximum chacun)</label>
     <input id="videoFile" type="file" accept="video/*" multiple>
     <video id="uploadPreview" controls playsinline style="display:none;width:100%;max-height:180px;object-fit:contain;background:#000;border-radius:12px;margin-top:12px"></video>
-    <button class="orange-btn" style="margin-top:17px" id="saveLocalVideo"><i class="fa-solid fa-floppy-disk"></i> Enregistrer la vidéo</button>
-    <button class="orange-btn" style="margin-top:9px;background:#27272a;color:#fff" id="prepareUpload"><i class="fa-solid fa-copy"></i> Générer le code pour videos.json</button>
-    <p class="hint" id="uploadResult">Aucun stockage externe nécessaire. « Enregistrer » stocke la vidéo dans ce navigateur (elle apparaît aussitôt dans le feed). « Générer le code » produit le JSON avec la vidéo intégrée, à coller dans videos.json.</p>
-    <div id="jsonResult" style="display:none;margin-top:14px;text-align:left">
-      <label for="jsonOutput">Code à copier dans videos.json</label>
-      <textarea id="jsonOutput" readonly style="width:100%;min-height:190px;resize:vertical;padding:11px;border:1px solid #3f3f46;border-radius:11px;background:#0f0f11;color:#d4d4d8;font:11px/1.45 monospace"></textarea>
-      <button class="orange-btn" id="copyJson" type="button" style="margin-top:9px"><i class="fa-solid fa-copy"></i> Copier le code JSON</button>
-    </div>
-    <button class="close" id="downloadJson" type="button" style="display:none;color:#f97316">Télécharger le JSON généré</button>
+    <button class="orange-btn" style="margin-top:17px" id="cloudUploadBtn" type="button"><i class="fa-solid fa-cloud-arrow-up"></i> Envoyer sur la plateforme</button>
+    <p class="hint" id="uploadResult">La vidéo part directement dans ton dépôt GitHub, puis apparaît dans le feed. Garde cette fenêtre ouverte pendant l’envoi.</p>
   </div>
 </div>
 
@@ -324,6 +338,8 @@
 
   const FREE_LIMIT = Infinity; // Plateforme entièrement gratuite
   const VIDEOS_JSON_URL = 'https://raw.githubusercontent.com/page-edit/Beubeu-land/main/videos.json';
+  const VIDEOS_BACKUP_URL = 'https://raw.githubusercontent.com/page-edit/Beubeu-land/main/backup/videos.json';
+  const VIDEOS_CACHE_KEY = 'beubeuland_videos_cache';
   const R2_PUBLIC_BASE_URL = 'https://pub-00c98d5ab1b2428b9b2e58746009f991.r2.dev';
   const DEV_CODE = 'sil55201';
   const VERIFY_CHECKOUT_URL = 'https://europe-west1-beubeuland-77cab.cloudfunctions.net/verifyCheckout';
@@ -331,17 +347,10 @@
   const paywall = document.getElementById('paywall');
   let allVideos = [];
   let activeTab = 'foryou'; // fil actif
-  let forumUnsubscribe = null;
-  let adminMessagesUnsubscribe = null;
-  const forumBtn = document.getElementById('forumBtn');
-  const forumModal = document.getElementById('forumModal');
-  const forumMessages = document.getElementById('forumMessages');
   function isPremium(){ return true; } // Toutes les fonctionnalités sont gratuites
-  function updateForumAccess(){ forumBtn.style.display = isPremium() ? 'inline-flex' : 'none'; }
   function setPremiumMode(enabled){
     if(enabled) localStorage.setItem('beubeuland_premium','true');
     else localStorage.removeItem('beubeuland_premium');
-    updateForumAccess();
     if(allVideos.length) renderVideos(allVideos);
     refreshPremiumButton();
   }
@@ -352,26 +361,6 @@
     button.style.color=isPremium() ? '#fca5a5' : '#fff';
     button.style.background=isPremium() ? '#7f1d1d' : '#27272a';
   }
-  function openForum(){
-    forumModal.classList.add('show');
-    subscribeForum();
-  }
-  function subscribeForum(){
-    if(forumUnsubscribe) forumUnsubscribe();
-    const city=document.getElementById('forumCity').value;
-    forumUnsubscribe=firebaseDb.collection('forumMessages').where('city','==',city).limit(100).onSnapshot(snapshot=>{
-      forumMessages.innerHTML='';
-      if(snapshot.empty){forumMessages.innerHTML='<div class="admin-empty">Aucun message dans cette ville.</div>';return;}
-      snapshot.forEach(doc=>{const m=doc.data(); if(m.deleted)return; const row=document.createElement('div'); row.style.cssText='padding:9px 4px;border-bottom:1px solid #27272a'; row.innerHTML='<div style="font-size:10px;color:#fb923c">'+safe(m.city)+' · '+(m.createdAt?.toDate?m.createdAt.toDate().toLocaleString('fr-FR'):'')+'</div><div style="font-size:13px;color:#e4e4e7;margin-top:3px">'+safe(m.text)+'</div>'; forumMessages.appendChild(row);});
-      forumMessages.scrollTop=forumMessages.scrollHeight;
-    }, err=>{console.error(err);forumMessages.innerHTML='<div class="admin-empty">Configure les règles Firestore pour utiliser le forum.</div>';});
-  }
-  function sendForumMessage(){
-    const input=document.getElementById('forumInput'), text=input.value.trim();
-    if(!text || !firebaseUser || !isPremium()) return;
-    firebaseDb.collection('forumMessages').add({text,city:document.getElementById('forumCity').value,userId:firebaseUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp(),deleted:false}).then(()=>input.value='').catch(console.error);
-  }
-  updateForumAccess();
   // ===== Onglets « Pour toi / Abonnements » (comme TikTok) =====
   function setFeedTab(tab){
     activeTab = tab;
@@ -395,6 +384,7 @@
   function safe(text) {
     const div = document.createElement('div'); div.textContent = text == null ? '' : String(text); return div.innerHTML;
   }
+  function safeAttr(text) { return safe(text).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
   // ===== TikTok : likes / commentaires / favoris / abonnements (stockés localement) =====
   function likesMapKey(){ return 'beubeuland_likes'; }
@@ -527,7 +517,7 @@
     const marqueeText = safe(soundRaw) + ' &nbsp;•&nbsp; ' + safe(soundRaw);
 
     slide.innerHTML = `
-      <video playsinline loop preload="${locked ? 'none' : 'metadata'}" ${locked || !src ? '' : `src="${safe(src)}"`} muted></video>
+      <video playsinline loop preload="none" ${locked || !src ? '' : `data-src="${safeAttr(src)}"`} muted></video>
       <div class="shade"></div>
       <div class="info">
         <div class="author-row">
@@ -540,7 +530,7 @@
         </div>
       </div>
       <div class="actions">
-        <button class="action avatar-btn${isFollowing(authorRaw) ? ' following' : ''}" type="button" title="Suivre @${author}"><span>${initial}</span><span class="plus">${isFollowing(authorRaw) ? '<i class="fa-solid fa-check"></i>' : '+'}</span></button>
+        <button class="action avatar-btn${isFollowing(authorRaw) ? ' following' : ''}" type="button" title="Suivre @${safeAttr(authorRaw)}"><span>${initial}</span><span class="plus">${isFollowing(authorRaw) ? '<i class="fa-solid fa-check"></i>' : '+'}</span></button>
         <button class="action like-btn${isLiked(item.id) ? ' liked' : ''}" type="button" title="J'aime"><i class="fa-solid fa-heart"></i><span class="count">${likeCount(item.id)}</span></button>
         <button class="action comment-btn" type="button" title="Commentaires"><i class="fa-solid fa-comment-dots"></i><span class="count">${getComments(item.id).length}</span></button>
         <button class="action bookmark-btn${isSaved(item.id) ? ' saved' : ''}" type="button" title="Favoris"><i class="fa-solid fa-bookmark"></i><span class="count">${isSaved(item.id) ? 'Enregistré' : ''}</span></button>
@@ -628,6 +618,8 @@
     return videos;
   }
   function renderVideos(videos) {
+    // Libère les anciennes vidéos avant de reconstruire le fil (évite les ralentissements).
+    feed.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} });
     feed.innerHTML='';
     const list = visibleVideos(videos);
     if (!list.length) {
@@ -646,35 +638,78 @@
     feed.appendChild(endCard);
   }
 
+  // Charge une vidéo seulement quand elle est utile : la vidéo visible et la suivante
+  // sont téléchargées d'avance (lecture instantanée), la précédente garde ses infos.
+  function prepareVideo(slide, mode){
+    if(!slide || slide.classList.contains('locked')) return null;
+    const video = slide.querySelector('video');
+    if(!video || !video.dataset.src) return null;
+    const src = video.dataset.src;
+    if(!video.getAttribute('src')){
+      video.src = src;
+      video.preload = mode === 'metadata' ? 'metadata' : 'auto';
+      video.load();
+    } else if(mode !== 'metadata' && video.preload !== 'auto'){
+      video.preload = 'auto';
+      if(video.paused && video.readyState < 2) video.load();
+    }
+    return video;
+  }
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
     const slide=entry.target;
-    const video=slide.querySelector('video');
-    if (!video || slide.classList.contains('locked')) return;
+    if (slide.classList.contains('locked')) return;
     if (entry.isIntersecting && entry.intersectionRatio >= .65) {
+      const video = prepareVideo(slide, 'auto');
+      if (!video) return;
       video.play().catch(()=>{});
       // Précharge la vidéo suivante pour une transition instantanée, comme TikTok.
-      const nextSlide = slide.nextElementSibling;
-      const nextVideo = nextSlide ? nextSlide.querySelector('video') : null;
-      if (nextVideo) { nextVideo.preload = 'auto'; nextVideo.load(); }
+      prepareVideo(slide.nextElementSibling, 'auto');
+      prepareVideo(slide.previousElementSibling, 'metadata');
     } else {
-      video.pause();
+      const video = slide.querySelector('video');
+      if (video) video.pause();
     }
   }), {root:feed, threshold:[.65]});
 
-  async function loadVideos() {
-    let remote = [];
-    let remoteError = null;
+  // Sauvegarde locale de la dernière liste reçue (pour afficher les vidéos même sans connexion à GitHub).
+  function saveVideosCache(list){
     try {
-      const response=await fetch(VIDEOS_JSON_URL+'?t='+Date.now(),{cache:'no-store'});
-      if (!response.ok) throw new Error('HTTP '+response.status);
-      const raw=await response.json();
-      const seen=new Set();
-      remote=raw.filter(v=>v && v.id && !seen.has(v.id) && (seen.add(v.id),true)).sort((a,b)=>Number(b.id)-Number(a.id));
-    } catch(error) {
-      console.error(error);
-      remoteError = error;
-    }
-    // Vidéos uploadées depuis le panneau admin : stockées dans le navigateur (IndexedDB), aucun stockage externe.
+      localStorage.setItem(VIDEOS_CACHE_KEY, JSON.stringify(list.slice(0, 500).map(v => ({
+        id: v.id, title: v.title || '', description: v.description || '', videoUrl: v.videoUrl || '',
+        fileType: v.fileType || '', authorId: v.authorId || '', authorName: v.authorName || '', isAdmin: !!v.isAdmin, created_at: v.created_at || ''
+      }))));
+    } catch(e) {}
+  }
+  function getVideosCache(){
+    try { const list = JSON.parse(localStorage.getItem(VIDEOS_CACHE_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch(e) { return []; }
+  }
+  async function fetchVideoList(url){
+    const response = await fetch(url + '?t=' + Date.now(), { cache:'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const raw = await response.json();
+    if (!Array.isArray(raw)) throw new Error('Format inattendu');
+    const seen = new Set();
+    return raw.filter(v => v && v.id && !seen.has(v.id) && (seen.add(v.id), true)).sort((a,b)=>Number(b.id)-Number(a.id));
+  }
+  async function loadRemoteVideos(){
+    let primaryError = null;
+    try {
+      const list = await fetchVideoList(VIDEOS_JSON_URL);
+      if (list.length) { saveVideosCache(list); return { list, error: null }; }
+      primaryError = new Error('videos.json est vide');
+    } catch(error) { primaryError = error; }
+    console.warn('videos.json indisponible, essai de la sauvegarde :', primaryError);
+    try {
+      const backup = await fetchVideoList(VIDEOS_BACKUP_URL);
+      if (backup.length) return { list: backup, error: null };
+    } catch(backupError) { console.warn('Sauvegarde GitHub indisponible :', backupError); }
+    const cached = getVideosCache();
+    if (cached.length) return { list: cached, error: null };
+    return { list: [], error: primaryError };
+  }
+  async function loadVideos() {
+    const { list: remote, error: remoteError } = await loadRemoteVideos();
+    // Anciennes vidéos enregistrées dans ce navigateur (IndexedDB), conservées pour ne rien perdre.
     const local = (await getAllLocalVideos()).map(v => {
       const copy = Object.assign({}, v);
       delete copy.blob;
@@ -682,7 +717,8 @@
       copy.videoUrl = v.blob ? URL.createObjectURL(v.blob) : (v.videoUrl || '');
       return copy;
     });
-    const videos = [...remote, ...local].sort((a,b)=>Number(b.id)-Number(a.id));
+    const seenIds = new Set();
+    const videos = [...remote, ...local].filter(v => v && v.id && !seenIds.has(String(v.id)) && (seenIds.add(String(v.id)), true)).sort((a,b)=>Number(b.id)-Number(a.id));
     allVideos = videos;
     updateAdminStats();
     renderVideos(videos);
@@ -703,22 +739,12 @@
   document.getElementById('modelsBtn').onclick=()=>{modelsPage.classList.add('show');};
   document.getElementById('closeModels').onclick=()=>{modelsPage.classList.remove('show');};
   modelsFrame.addEventListener('error',()=>{modelsFrame.style.display='none';modelsFallback.style.display='block';});
-  document.getElementById('telegramBtn').onclick = () => window.open('https://t.me/access135','_blank','noopener');
-  forumBtn.onclick=openForum;
-  document.getElementById('closeForum').onclick=()=>{forumModal.classList.remove('show');if(forumUnsubscribe){forumUnsubscribe();forumUnsubscribe=null;}};
-  document.getElementById('forumCity').onchange=()=>{if(forumModal.classList.contains('show'))subscribeForum();};
-  document.getElementById('sendForum').onclick=sendForumMessage;
-  document.getElementById('forumInput').onkeydown=e=>{if(e.key==='Enter')sendForumMessage();};
+  document.getElementById('telegramBtn').onclick = () => window.open('https://t.me/inesspam','_blank','noopener');
   const modal = document.getElementById('uploadModal');
   document.getElementById('closeUpload').onclick = () => modal.classList.remove('show');
   modal.onclick = e => { if(e.target === modal) modal.classList.remove('show'); };
   const fileInput = document.getElementById('videoFile');
   const uploadPreview = document.getElementById('uploadPreview');
-  const jsonButton = document.getElementById('downloadJson');
-  const jsonResult = document.getElementById('jsonResult');
-  const jsonOutput = document.getElementById('jsonOutput');
-  const copyJson = document.getElementById('copyJson');
-  let generatedJson = '';
   let selectedFileUrl = '';
   fileInput.addEventListener('change', () => {
     const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
@@ -728,9 +754,11 @@
     uploadPreview.src = selectedFileUrl;
     uploadPreview.style.display = 'block';
   });
-  // ===== Upload sans stockage externe =====
-  // Les vidéos sont stockées directement dans le navigateur (IndexedDB), ou
-  // intégrées en base64 dans videos.json via le JSON généré.
+  // ===== Envoi des vidéos depuis le téléphone (via GitHub, sans autre service) =====
+  // Le fichier vidéo est ajouté au dépôt GitHub dans le dossier videos/, puis son
+  // entrée est ajoutée à videos.json. Le site lit déjà videos.json : la vidéo
+  // apparaît pour tous les visiteurs (quelques minutes au plus pour le cache).
+  // Ancien stockage local (IndexedDB) : gardé en lecture pour les vidéos déjà enregistrées.
   const LOCAL_DB_NAME = 'beubeuland_local_videos';
   const LOCAL_STORE = 'videos';
   function openLocalDb(){
@@ -751,94 +779,199 @@
     }));
   }
   function getAllLocalVideos(){ return localTx('readonly', store => store.getAll()).catch(()=>[]); }
-  function addLocalVideo(record){ return localTx('readwrite', store => store.put(record)); }
   function deleteLocalVideo(id){ return localTx('readwrite', store => store.delete(id)); }
-  function readFileAsDataUrl(file){
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
-  }
   function selectedVideoFiles(){ return fileInput.files ? [...fileInput.files] : []; }
   function uploadTitleFor(file, title, index, count){
     const base = title || file.name.replace(/\.[^.]+$/, '');
     return count > 1 ? base + ' ' + (index + 1) : base;
   }
-  // « Enregistrer » : stocke la vidéo dans le navigateur, aucun stockage externe.
-  document.getElementById('saveLocalVideo').onclick = async () => {
-    const files = selectedVideoFiles();
-    const title = document.getElementById('videoTitle').value.trim();
-    const result = document.getElementById('uploadResult');
-    const saveBtn = document.getElementById('saveLocalVideo');
-    if (!files.length) { result.textContent='Sélectionne d’abord une ou plusieurs vidéos.'; result.style.color='#fb923c'; return; }
-    const original = saveBtn.innerHTML;
-    saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enregistrement…';
+  const GITHUB_REPO = 'page-edit/Beubeu-land';
+  const GITHUB_BRANCH = 'main';
+  const GITHUB_MEDIA_DIR = 'videos';
+  const GITHUB_API = 'https://api.github.com/repos/' + GITHUB_REPO;
+  const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/' + GITHUB_REPO + '/' + GITHUB_BRANCH + '/';
+  const UPLOAD_MAX_MB = 90;
+  const GH_TOKEN_KEY = 'beubeuland_github_token';
+  function getGithubToken(){ try { return localStorage.getItem(GH_TOKEN_KEY) || ''; } catch(e){ return ''; } }
+  function setGithubToken(token){ try { if(token) localStorage.setItem(GH_TOKEN_KEY, token); else localStorage.removeItem(GH_TOKEN_KEY); } catch(e){} }
+  function isGithubVideo(v){ return !!(v && String(v.videoUrl || '').startsWith(GITHUB_RAW_BASE + GITHUB_MEDIA_DIR + '/')); }
+  function githubHeaders(token){ return { 'Authorization':'Bearer ' + token, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json' }; }
+  function b64EncodeUtf8(text){
+    const bytes = new TextEncoder().encode(text);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64DecodeUtf8(b64){
+    const bin = atob(String(b64 || '').replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function readFileAsBase64(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => { const dataUrl = String(reader.result || ''); resolve(dataUrl.slice(dataUrl.indexOf(',') + 1)); };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+  function githubErrorMessage(error){
+    const status = error && error.status;
+    const msg = String((error && error.message) || '');
+    if (status === 401) return 'Clé GitHub refusée ou expirée. Crée une nouvelle clé et colle-la ici.';
+    if (status === 403) return 'GitHub refuse l’accès : la clé doit avoir la case « public_repo » (ou « repo ») cochée lors de sa création.';
+    if (status === 404) return 'Dépôt introuvable ou clé sans accès au dépôt ' + GITHUB_REPO + '.';
+    if (status === 422 || status === 409) return 'Conflit avec GitHub : réessaie dans quelques secondes.';
+    if (/network|failed to fetch|load failed/i.test(msg)) return 'Connexion interrompue. Vérifie ta connexion Internet et réessaie.';
+    return msg || 'erreur inconnue';
+  }
+  async function githubRequest(url, options){
+    const res = await fetch(url, options);
+    if (!res.ok) {
+      let detail = '';
+      try { const data = await res.json(); detail = data && data.message ? data.message : ''; } catch(e){}
+      const err = new Error(detail || ('HTTP ' + res.status));
+      err.status = res.status;
+      throw err;
+    }
+    return res;
+  }
+  async function githubPutVideo(token, path, base64, message){
+    const res = await githubRequest(GITHUB_API + '/contents/' + path, { method:'PUT', headers: githubHeaders(token), body: JSON.stringify({ message, content: base64, branch: GITHUB_BRANCH }) });
+    return res.json();
+  }
+  async function githubDeleteVideo(token, path, message){
+    const meta = await (await githubRequest(GITHUB_API + '/contents/' + path + '?ref=' + encodeURIComponent(GITHUB_BRANCH), { headers: githubHeaders(token), cache:'no-store' })).json();
+    await githubRequest(GITHUB_API + '/contents/' + path, { method:'DELETE', headers: githubHeaders(token), body: JSON.stringify({ message, sha: meta.sha, branch: GITHUB_BRANCH }) });
+  }
+  async function githubGetFile(token, path){
+    const res = await fetch(GITHUB_API + '/contents/' + path + '?ref=' + encodeURIComponent(GITHUB_BRANCH), { headers: githubHeaders(token), cache:'no-store' });
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      let detail = '';
+      try { const data = await res.json(); detail = data && data.message ? data.message : ''; } catch(e){}
+      const err = new Error(detail || ('HTTP ' + res.status)); err.status = res.status; throw err;
+    }
+    return res.json();
+  }
+  async function githubPutContent(token, path, base64, message, sha){
+    const body = { message, content: base64, branch: GITHUB_BRANCH };
+    if (sha) body.sha = sha;
+    const res = await fetch(GITHUB_API + '/contents/' + path, { method:'PUT', headers: githubHeaders(token), body: JSON.stringify(body) });
+    if (!res.ok) {
+      let detail = '';
+      try { const data = await res.json(); detail = data && data.message ? data.message : ''; } catch(e){}
+      const err = new Error(detail || ('HTTP ' + res.status)); err.status = res.status; throw err;
+    }
+    return res.json();
+  }
+  // Sauvegarde : à chaque changement, la liste est copiée dans backup/videos.json
+  // et la copie précédente passe dans backup/videos-precedent.json.
+  async function githubSaveBackup(token, contentBase64){
     try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        await addLocalVideo({ id: Date.now() + i, title: uploadTitleFor(file, title, i, files.length), description:'', fileType:file.type || 'video/mp4', blob:file, authorId:'admin', authorName:'Beubeuland', isAdmin:true, created_at:new Date().toISOString() });
-      }
-      jsonResult.style.display = 'none';
-      jsonButton.style.display = 'none';
-      const n = files.length;
-      result.textContent = (n > 1 ? n + ' vidéos enregistrées' : 'Vidéo enregistrée') + ' : ' + (n > 1 ? 'elles apparaissent' : 'elle apparaît') + ' maintenant dans le feed (aucun stockage externe).';
-      result.style.color = '#86efac';
-      toast(n > 1 ? n + ' vidéos enregistrées' : 'Vidéo enregistrée');
-      await loadVideos();
+      const current = await githubGetFile(token, 'backup/videos.json');
+      const previous = await githubGetFile(token, 'backup/videos-precedent.json');
+      if (current) await githubPutContent(token, 'backup/videos-precedent.json', current.content, 'Sauvegarde : version précédente des vidéos', previous ? previous.sha : null);
+      await githubPutContent(token, 'backup/videos.json', contentBase64, 'Sauvegarde des vidéos', current ? current.sha : null);
     } catch (error) {
-      console.error(error);
-      result.textContent = 'Erreur pendant l’enregistrement : ' + (error && error.message ? error.message : 'stockage indisponible');
-      result.style.color = '#f87171';
-    } finally { saveBtn.innerHTML = original; }
-  };
-  // « Générer le code » : JSON avec la vidéo intégrée (base64), à coller dans videos.json.
-  document.getElementById('prepareUpload').onclick = async () => {
+      console.warn('Sauvegarde GitHub non mise à jour :', error);
+    }
+  }
+  // Ajoute ou retire des entrées dans videos.json (relit le fichier à chaque essai en cas de conflit).
+  async function githubUpdateVideoList(token, addEntries, removeUrls){
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const meta = await githubGetFile(token, 'videos.json');
+      if (!meta) throw new Error('videos.json est introuvable sur GitHub.');
+      let list;
+      try { list = JSON.parse(b64DecodeUtf8(meta.content)); } catch(e) { throw new Error('videos.json est illisible : corrige-le sur GitHub avant d’envoyer.'); }
+      if (!Array.isArray(list)) list = [];
+      if (removeUrls && removeUrls.length) list = list.filter(v => !removeUrls.includes(v && v.videoUrl));
+      if (addEntries && addEntries.length) list = [...addEntries, ...list];
+      const newBase64 = b64EncodeUtf8(JSON.stringify(list, null, 2) + '\n');
+      const res = await fetch(GITHUB_API + '/contents/videos.json', { method:'PUT', headers: githubHeaders(token), body: JSON.stringify({
+        message: (addEntries && addEntries.length) ? 'Ajout d’une vidéo depuis le téléphone' : 'Suppression d’une vidéo',
+        content: newBase64,
+        sha: meta.sha,
+        branch: GITHUB_BRANCH
+      }) });
+      if (res.status === 409 || res.status === 422) continue;
+      if (!res.ok) {
+        let detail = '';
+        try { const data = await res.json(); detail = data && data.message ? data.message : ''; } catch(e){}
+        const err = new Error(detail || ('HTTP ' + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      await githubSaveBackup(token, newBase64);
+      return list;
+    }
+    throw new Error('videos.json a changé pendant l’envoi. Réessaie.');
+  }
+  const ghTokenInput = document.getElementById('ghToken');
+  ghTokenInput.value = getGithubToken();
+  // « Envoyer sur la plateforme » : vidéo dans videos/ + entrée dans videos.json, via GitHub.
+  document.getElementById('cloudUploadBtn').onclick = async () => {
     const files = selectedVideoFiles();
     const title = document.getElementById('videoTitle').value.trim();
+    const authorName = document.getElementById('videoAuthor').value.trim() || 'Beubeuland';
+    const token = ghTokenInput.value.trim();
     const result = document.getElementById('uploadResult');
-    const prepareBtn = document.getElementById('prepareUpload');
+    const btn = document.getElementById('cloudUploadBtn');
     if (!files.length) { result.textContent='Sélectionne d’abord une ou plusieurs vidéos.'; result.style.color='#fb923c'; return; }
-    const bigFiles = files.filter(f => f.size > 30 * 1024 * 1024);
-    if (bigFiles.length) { result.textContent='Attention : ' + bigFiles.length + ' fichier' + (bigFiles.length > 1 ? 's' : '') + ' dépasse' + (bigFiles.length > 1 ? 'nt' : '') + ' 30 Mo. videos.json doit rester sous 100 Mo sur GitHub — compresse tes vidéos avant.'; result.style.color='#fb923c'; }
-    const original = prepareBtn.innerHTML;
-    prepareBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Encodage…';
+    if (!token) { result.textContent='Colle d’abord ta clé GitHub dans le champ prévu.'; result.style.color='#fb923c'; return; }
+    const big = files.find(f => f.size > UPLOAD_MAX_MB * 1024 * 1024);
+    if (big) { result.textContent='« ' + big.name + ' » est trop lourde (' + (big.size / (1024*1024)).toFixed(0) + ' Mo). GitHub accepte ' + UPLOAD_MAX_MB + ' Mo au maximum par vidéo : coupe ou compresse la vidéo, puis réessaie.'; result.style.color='#fb923c'; return; }
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Envoi en cours…';
+    result.style.color = '#a1a1aa';
+    result.textContent = 'Préparation de l’envoi…';
+    const uploadedPaths = [];
     try {
       const entries = [];
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const dataUrl = await readFileAsDataUrl(file);
-        entries.push({ id: Date.now() + i, title: uploadTitleFor(file, title, i, files.length), description:'', videoUrl:dataUrl, fileType:file.type || 'video/mp4', authorId:'admin', authorName:'Beubeuland', isAdmin:true, created_at:new Date().toISOString() });
+        const id = Date.now() + i;
+        const extMatch = file.name.match(/\.[a-zA-Z0-9]+$/);
+        const ext = extMatch ? extMatch[0].toLowerCase() : '.mp4';
+        const path = GITHUB_MEDIA_DIR + '/' + id + ext;
+        const prefix = files.length > 1 ? 'Vidéo ' + (i + 1) + '/' + files.length + ' : ' : '';
+        result.textContent = prefix + 'lecture du fichier…';
+        const base64 = await readFileAsBase64(file);
+        result.textContent = prefix + 'envoi vers GitHub…';
+        await githubPutVideo(token, path, base64, 'Ajout de la vidéo ' + id + ext);
+        uploadedPaths.push(path);
+        entries.push({ id, title: uploadTitleFor(file, title, i, files.length), description:'', videoUrl: GITHUB_RAW_BASE + path, fileType: file.type || 'video/mp4', authorId:'admin', authorName, isAdmin:true, created_at:new Date().toISOString() });
       }
-      const json = entries.map(e => JSON.stringify(e, null, 2)).join(',\n') + ',';
-      generatedJson = json;
-      jsonOutput.value = generatedJson;
-      jsonResult.style.display = 'block';
-      jsonButton.style.display='block';
-      jsonButton.onclick = () => {
-        const blob = new Blob([json], {type:'application/json'});
-        const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='video-entry.json'; a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      };
-      copyJson.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(generatedJson);
-          copyJson.innerHTML = '<i class="fa-solid fa-check"></i> Code copié !';
-          setTimeout(() => copyJson.innerHTML = '<i class="fa-solid fa-copy"></i> Copier le code JSON', 1800);
-        } catch (error) {
-          jsonOutput.focus(); jsonOutput.select(); document.execCommand('copy');
-          copyJson.textContent = 'Code sélectionné';
-        }
-      };
-      const totalMb = (files.reduce((s,f)=>s+f.size,0) / (1024*1024)).toFixed(1);
-      result.textContent = 'JSON prêt pour ' + files.length + ' vidéo' + (files.length > 1 ? 's' : '') + ' (' + totalMb + ' Mo au total, vidéos intégrées). Colle-le dans videos.json et pousse sur GitHub : aucun stockage externe requis.';
-      result.style.color='#86efac';
+      result.textContent = 'Mise à jour de la liste des vidéos…';
+      try {
+        await githubUpdateVideoList(token, entries, null);
+      } catch (listError) {
+        for (const path of uploadedPaths) { await githubDeleteVideo(token, path, 'Nettoyage après échec').catch(()=>{}); }
+        throw listError;
+      }
+      setGithubToken(token);
+      const n = files.length;
+      result.textContent = (n > 1 ? n + ' vidéos envoyées' : 'Vidéo envoyée') + ' sur la plateforme. ' + (n > 1 ? 'Elles sont' : 'Elle est') + ' visible tout de suite ici, et pour tous les visiteurs dans quelques minutes.';
+      result.style.color = '#86efac';
+      toast(n > 1 ? n + ' vidéos envoyées' : 'Vidéo envoyée');
+      fileInput.value = '';
+      uploadPreview.style.display = 'none';
+      document.getElementById('videoTitle').value = '';
+      const seen = new Set(entries.map(e => String(e.id)));
+      allVideos = [...entries, ...allVideos.filter(v => !seen.has(String(v.id)))].sort((a,b)=>Number(b.id)-Number(a.id));
+      updateAdminStats();
+      renderVideos(allVideos);
+      setTimeout(() => modal.classList.remove('show'), 1400);
     } catch (error) {
       console.error(error);
-      result.textContent = 'Erreur pendant l’encodage : ' + (error && error.message ? error.message : 'fichier illisible');
+      result.textContent = 'Envoi impossible : ' + githubErrorMessage(error);
       result.style.color = '#f87171';
-    } finally { prepareBtn.innerHTML = original; }
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
   };
   document.getElementById('subscribeBtn').onclick = () => {
     const stripeUrl = 'https://buy.stripe.com/eVq9AS7q83Ng74f5Eyew80t';
@@ -850,12 +983,8 @@
   function setAdmin(enabled) { if(enabled) document.getElementById('adminStatus').style.display='block'; else document.getElementById('adminStatus').style.display='none'; }
   // L’upload reste caché tant que le code admin n’a pas été validé dans cette session.
   setAdmin(false);
-  document.getElementById('devBtn').onclick=()=>{devModal.classList.add('show');devCode.value='';setTimeout(()=>devCode.focus(),50);};
   document.getElementById('closeDev').onclick=()=>devModal.classList.remove('show');
   devModal.onclick=e=>{if(e.target===devModal)devModal.classList.remove('show');};
-  function checkCode(){ if(devCode.value.trim()===DEV_CODE){localStorage.setItem('beubeuland_devmode','true');setAdmin(true);devModal.classList.remove('show');alert('Mode admin activé.');} else {alert('Code incorrect.');devCode.select();} }
-  document.getElementById('checkDev').onclick=checkCode;
-  devCode.addEventListener('keydown',e=>{if(e.key==='Enter')checkCode();});
 
   const adminPanel=document.getElementById('adminPanel');
   const adminContent=document.getElementById('adminContent');
@@ -871,14 +1000,36 @@
   function closeAdmin(){adminPanel.classList.remove('show');}
   function showAdminTab(tab){
     document.querySelectorAll('.admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
-    if(tab==='upload') adminContent.innerHTML=`<div class="admin-card-title"><i class="fa-solid fa-cloud-arrow-up" style="color:#f97316"></i> Ajouter une vidéo</div><div style="padding:16px"><p class="hint" style="margin:0 0 15px">L’upload reste réservé à l’administrateur et ne passe plus par un stockage externe. « Enregistrer la vidéo » la stocke directement dans ce navigateur (elle apparaît aussitôt dans le feed), et « Générer le code pour videos.json » produit le JSON avec la vidéo intégrée, à coller dans videos.json.</p><button class="orange-btn" id="adminOpenUpload" type="button" onclick="document.getElementById('uploadModal').classList.add('show')"><i class="fa-solid fa-upload"></i> Ouvrir l’upload</button></div>`;
+    if(tab==='upload') adminContent.innerHTML=`<div class="admin-card-title"><i class="fa-solid fa-cloud-arrow-up" style="color:#f97316"></i> Ajouter une vidéo</div><div style="padding:16px"><p class="hint" style="margin:0 0 15px">Choisis une ou plusieurs vidéos depuis ton téléphone, écris un titre, puis appuie sur « Envoyer sur la plateforme ». La première fois, il faut coller une clé GitHub (le lien pour la créer est dans la fenêtre). La vidéo part dans ton dépôt GitHub et apparaît dans le feed pour tous les visiteurs.</p><button class="orange-btn" id="adminOpenUpload" type="button"><i class="fa-solid fa-upload"></i> Ouvrir l’upload</button></div>`;
     if(tab==='videos'){
+      const github = allVideos.filter(v=>isGithubVideo(v));
       const local = allVideos.filter(v=>v.local);
-      const remote = allVideos.filter(v=>!v.local);
-      const localRows = local.map(v=>`<div class="admin-row"><div style="min-width:0"><div class="admin-row-title">${safe(v.title||'Sans titre')}</div><div class="admin-row-sub">Stockée dans ce navigateur (aucun stockage externe) · ${v.created_at?new Date(v.created_at).toLocaleDateString('fr-FR'):'-'}</div></div><div style="display:flex;gap:6px"><button class="admin-mini" data-preview="${safe(v.videoUrl||'')}"><i class="fa-solid fa-play"></i> Voir</button><button class="admin-mini" style="background:#7f1d1d;color:#fecaca" data-delete-video="${v.id}"><i class="fa-solid fa-trash"></i> Supprimer</button></div></div>`).join('');
-      const remoteRows = remote.map(v=>`<div class="admin-row"><div style="min-width:0"><div class="admin-row-title">${safe(v.title||'Sans titre')}</div><div class="admin-row-sub">@${safe(v.authorName||'inconnu')} · ${v.created_at?new Date(v.created_at).toLocaleDateString('fr-FR'):'-'}</div></div><button class="admin-mini" data-preview="${safe(cleanUrl(v.videoUrl||''))}"><i class="fa-solid fa-play"></i> Voir</button></div>`).join('');
-      adminContent.innerHTML=`<div class="admin-card-title"><i class="fa-solid fa-video" style="color:#f97316"></i> Vidéos uploadées ici (${local.length})</div><div class="admin-list">${localRows||'<div class="admin-empty">Aucune vidéo enregistrée dans ce navigateur</div>'}</div><div class="admin-card-title" style="border-top:1px solid #27272a"><i class="fa-solid fa-globe" style="color:#f97316"></i> Vidéos de videos.json (${remote.length})</div><div class="admin-list">${remoteRows||'<div class="admin-empty">Aucune vidéo</div>'}</div>`;
+      const remote = allVideos.filter(v=>!v.local && !isGithubVideo(v));
+      const githubRows = github.map(v=>`<div class="admin-row"><div style="min-width:0"><div class="admin-row-title">${safe(v.title||'Sans titre')}</div><div class="admin-row-sub">@${safe(v.authorName||'inconnu')} · Envoyée depuis le téléphone · ${v.created_at?new Date(v.created_at).toLocaleDateString('fr-FR'):'-'}</div></div><div style="display:flex;gap:6px"><button class="admin-mini" data-preview="${safeAttr(v.videoUrl||'')}"><i class="fa-solid fa-play"></i> Voir</button><button class="admin-mini" style="background:#7f1d1d;color:#fecaca" data-delete-github="${safeAttr(v.videoUrl||'')}"><i class="fa-solid fa-trash"></i> Supprimer</button></div></div>`).join('');
+      const localRows = local.map(v=>`<div class="admin-row"><div style="min-width:0"><div class="admin-row-title">${safe(v.title||'Sans titre')}</div><div class="admin-row-sub">Ancienne vidéo stockée dans ce navigateur · ${v.created_at?new Date(v.created_at).toLocaleDateString('fr-FR'):'-'}</div></div><div style="display:flex;gap:6px"><button class="admin-mini" data-preview="${safeAttr(v.videoUrl||'')}"><i class="fa-solid fa-play"></i> Voir</button><button class="admin-mini" style="background:#7f1d1d;color:#fecaca" data-delete-video="${v.id}"><i class="fa-solid fa-trash"></i> Supprimer</button></div></div>`).join('');
+      const remoteRows = remote.map(v=>`<div class="admin-row"><div style="min-width:0"><div class="admin-row-title">${safe(v.title||'Sans titre')}</div><div class="admin-row-sub">@${safe(v.authorName||'inconnu')} · ${v.created_at?new Date(v.created_at).toLocaleDateString('fr-FR'):'-'}</div></div><button class="admin-mini" data-preview="${safeAttr(cleanUrl(v.videoUrl||''))}"><i class="fa-solid fa-play"></i> Voir</button></div>`).join('');
+      adminContent.innerHTML=`<div class="admin-card-title"><i class="fa-solid fa-cloud-arrow-up" style="color:#f97316"></i> Vidéos envoyées depuis le téléphone (${github.length})</div><div class="admin-list">${githubRows||'<div class="admin-empty">Aucune vidéo envoyée pour l’instant</div>'}</div><div class="admin-card-title" style="border-top:1px solid #27272a"><i class="fa-solid fa-video" style="color:#f97316"></i> Anciennes vidéos de ce navigateur (${local.length})</div><div class="admin-list">${localRows||'<div class="admin-empty">Aucune vidéo enregistrée dans ce navigateur</div>'}</div><div class="admin-card-title" style="border-top:1px solid #27272a"><i class="fa-solid fa-globe" style="color:#f97316"></i> Autres vidéos de videos.json (${remote.length})</div><div class="admin-list">${remoteRows||'<div class="admin-empty">Aucune vidéo</div>'}</div>`;
       adminContent.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>window.open(b.dataset.preview,'_blank','noopener'));
+      adminContent.querySelectorAll('[data-delete-github]').forEach(b=>b.onclick=async ()=>{
+        const url = b.dataset.deleteGithub;
+        const token = ghTokenInput.value.trim() || getGithubToken();
+        if (!token) { toast('Colle ta clé GitHub dans l’upload pour pouvoir supprimer.'); return; }
+        if (!confirm('Supprimer définitivement cette vidéo ?')) return;
+        try {
+          const rel = String(url).slice(GITHUB_RAW_BASE.length);
+          await githubUpdateVideoList(token, null, [url]);
+          await githubDeleteVideo(token, rel, 'Suppression de la vidéo').catch(error => console.warn('Fichier vidéo non supprimé :', error));
+          setGithubToken(token);
+          allVideos = allVideos.filter(v => String(v.videoUrl) !== String(url));
+          updateAdminStats();
+          renderVideos(allVideos);
+          toast('Vidéo supprimée');
+          showAdminTab('videos');
+        } catch (error) {
+          console.error(error);
+          toast('Suppression impossible : ' + githubErrorMessage(error));
+        }
+      });
       adminContent.querySelectorAll('[data-delete-video]').forEach(b=>b.onclick=async ()=>{
         await deleteLocalVideo(Number(b.dataset.deleteVideo));
         toast('Vidéo supprimée');
@@ -892,12 +1043,6 @@
       const rows=warnings.map(w=>`<div class="admin-row"><div><div class="admin-row-title">${safe(w.message)}</div><div class="admin-row-sub">${safe(w.date)}</div></div></div>`).join('');
       adminContent.innerHTML=`<div class="admin-card-title"><i class="fa-solid fa-triangle-exclamation" style="color:#f97316"></i> Avertissements</div><div class="admin-list">${rows||'<div class="admin-empty">Aucun avertissement</div>'}</div>`;
     }
-    if(tab==='messages'){
-      adminContent.innerHTML='<div class="admin-card-title"><i class="fa-solid fa-comments" style="color:#f97316"></i> Modération des messages</div><div style="padding:14px"><p class="hint" style="margin:0 0 12px">Les messages Firebase apparaissent ici en temps réel. Tu peux les supprimer de façon modératrice.</p><select id="adminCity" style="width:100%;padding:11px;border:1px solid #3f3f46;border-radius:10px;background:#0f0f11;color:#fff"><option>Bruxelles</option><option>Liège</option><option>Charleroi</option><option>Namur</option><option>Gand</option><option>Anvers</option><option>Bruges</option></select></div><div class="admin-list" id="adminMessagesList"><div class="admin-empty">Chargement…</div></div>';
-      const adminCity=document.getElementById('adminCity');
-      const renderAdminMessages=(city)=>{ if(adminMessagesUnsubscribe)adminMessagesUnsubscribe(); adminMessagesUnsubscribe=firebaseDb.collection('forumMessages').where('city','==',city).limit(100).onSnapshot(snapshot=>{const list=document.getElementById('adminMessagesList');if(!list)return;list.innerHTML='';if(snapshot.empty){list.innerHTML='<div class="admin-empty">Aucun message.</div>';return;}snapshot.forEach(doc=>{const m=doc.data();const row=document.createElement('div');row.className='admin-row';row.innerHTML='<div style="min-width:0"><div class="admin-row-title">'+safe(m.text)+'</div><div class="admin-row-sub">'+safe(m.city)+' · '+safe(m.userId||'')+'</div></div><button class="admin-mini" data-delete-message="'+doc.id+'"><i class="fa-solid fa-trash"></i> Supprimer</button>';row.querySelector('button').onclick=()=>firebaseDb.collection('forumMessages').doc(doc.id).update({deleted:true,moderatedAt:firebase.firestore.FieldValue.serverTimestamp()});list.appendChild(row);});},err=>{const list=document.getElementById('adminMessagesList');if(list)list.innerHTML='<div class="admin-empty">Erreur Firestore : vérifie les règles.</div>';console.error(err);});};
-      adminCity.onchange=()=>renderAdminMessages(adminCity.value); renderAdminMessages(adminCity.value);
-    }
     const upload=adminContent.querySelector('#adminOpenUpload'); if(upload) upload.onclick=()=>modal.classList.add('show');
     const premiumToggle=adminContent.querySelector('#adminPremiumToggle'); if(premiumToggle) { premiumToggle.onclick=()=>setPremiumMode(!isPremium()); refreshPremiumButton(); }
   }
@@ -909,9 +1054,11 @@
     closeAdmin();
     devModal.classList.remove('show');
   };
+  function checkCode(){
+    if(devCode.value.trim()===DEV_CODE){ localStorage.setItem('beubeuland_devmode','true'); setAdmin(true); devModal.classList.remove('show'); openAdmin(); }
+    else { alert('Code incorrect.'); devCode.select(); }
+  }
   document.getElementById('devBtn').onclick=()=>{devModal.classList.add('show');devCode.value='';document.getElementById('adminStatus').style.display='none';setTimeout(()=>devCode.focus(),50);};
-  const oldCheckCode=checkCode;
-  checkCode=function(){ if(devCode.value.trim()===DEV_CODE){localStorage.setItem('beubeuland_devmode','true');setAdmin(true);devModal.classList.remove('show');openAdmin();} else {alert('Code incorrect.');devCode.select();} };
   document.getElementById('checkDev').onclick=checkCode;
   devCode.addEventListener('keydown',e=>{if(e.key==='Enter')checkCode();});
 
@@ -922,10 +1069,7 @@
     if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(event.key)) return;
     const slides = [...document.querySelectorAll('.slide')];
     if (!slides.length) return;
-    const current = Math.max(0, slides.findIndex(slide => {
-      const rect = slide.getBoundingClientRect();
-      return rect.top >= 48 && rect.top < window.innerHeight * 0.65;
-    }));
+    const current = Math.min(slides.length - 1, Math.max(0, Math.round(feed.scrollTop / Math.max(1, feed.clientHeight))));
     let next = current;
     if (event.key === 'ArrowDown' || event.key === 'PageDown') next = Math.min(slides.length - 1, current + 1);
     if (event.key === 'ArrowUp' || event.key === 'PageUp') next = Math.max(0, current - 1);
@@ -943,7 +1087,6 @@
       if(!response.ok || !data.customToken) throw new Error(data.error||'Paiement non confirmé');
       await firebaseAuth.signInWithCustomToken(data.customToken);
       localStorage.setItem('beubeuland_premium','true');
-      updateForumAccess();
       if(allVideos.length) renderVideos(allVideos);
       history.replaceState({},document.title,location.pathname);
       alert('Paiement confirmé : le mode Premium est activé.');
@@ -969,6 +1112,56 @@
       gate.innerHTML='<div class="age-card"><h1>Accès refusé</h1><p>Cette plateforme est réservée aux personnes majeures.</p></div>';
     };
   }
+  // ===== Petites pubs : les modèles de la page « Modèles » et leur Telegram privé (5,55 €) =====
+  // Chaque pub reprend le modèle et le lien de paiement de la page Modèles.
+  const TG_AD_EVERY_MS = 50000;
+  const TG_AD_SHOW_MS = 12000;
+  const TG_AD_DELAY_MS = 7000;
+  const TG_AD_BASE = 'https://page-edit.github.io/Exclus/';
+  const TG_ADS = [
+    { name:'Soumaya', img:'IMG_8245.jpeg', url:'https://buy.stripe.com/00w3cu7q883wdsDd70ew80w', text:'<b>Soumaya</b> 😈 Va voir cette pute, tu peux lui parler et avoir son contenu pour <b>5,55 €</b>.' },
+    { name:'imendz', img:'imendz.JPG', url:'https://buy.stripe.com/9B67sK11KcjMewHgjcew80x', text:'<b>imendz</b> 🔥 Cette pute t’attend sur son Telegram privé : parle-lui et aie son contenu pour <b>5,55 €</b>.' },
+    { name:'Laila', img:'Laila.jpg', url:'https://buy.stripe.com/4gM9AS7q8dnQ74f7MGew80A', text:'<b>Laila</b> 💬 Va voir cette pute sur Telegram, tu peux lui parler et avoir son contenu pour <b>5,55 €</b>.' },
+    { name:'Halima.love', img:'IMG_9024.JPG', url:'https://buy.stripe.com/8x2cN46m483wbkv4Auew813', text:'<b>Halima.love</b> 😈 Parle-lui sur son Telegram privé et débloque son contenu pour <b>5,55 €</b>.' }
+  ];
+  const tgAd = document.getElementById('tgAd');
+  const tgAdText = document.getElementById('tgAdText');
+  const tgAdLink = document.getElementById('tgAdLink');
+  const tgAdImg = document.getElementById('tgAdImg');
+  const tgAdIco = document.getElementById('tgAdIco');
+  tgAdImg.onerror = () => { tgAdImg.style.display = 'none'; tgAdIco.style.display = 'block'; };
+  let tgAdIndex = 0;
+  let tgAdNextAt = Date.now() + TG_AD_DELAY_MS;
+  let tgAdHideAt = 0;
+  function tgAdBlocked(){
+    return document.hidden
+      || adminPanel.classList.contains('show')
+      || modelsPage.classList.contains('show')
+      || commentsSheet.classList.contains('show')
+      || !!document.querySelector('.modal.show')
+      || !document.getElementById('ageGate').classList.contains('hidden');
+  }
+  document.getElementById('tgAdClose').onclick = (e) => { e.preventDefault(); tgAd.classList.remove('show'); tgAdHideAt = 0; };
+  tgAdLink.addEventListener('click', () => tgAd.classList.remove('show'));
+  setInterval(() => {
+    const now = Date.now();
+    if (tgAd.classList.contains('show')) {
+      if (now >= tgAdHideAt || tgAdBlocked()) tgAd.classList.remove('show');
+      return;
+    }
+    if (tgAdBlocked() || now < tgAdNextAt) return;
+    const ad = TG_ADS[tgAdIndex % TG_ADS.length];
+    tgAdText.innerHTML = ad.text;
+    tgAdLink.href = ad.url;
+    tgAdImg.alt = ad.name;
+    tgAdImg.style.display = 'block';
+    tgAdIco.style.display = 'none';
+    tgAdImg.src = TG_AD_BASE + ad.img;
+    tgAdIndex++;
+    tgAd.classList.add('show');
+    tgAdHideAt = now + TG_AD_SHOW_MS;
+    tgAdNextAt = now + TG_AD_EVERY_MS;
+  }, 1000);
   initAgeGate();
 </script>
 </body>
