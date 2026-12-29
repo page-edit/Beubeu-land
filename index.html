@@ -196,7 +196,7 @@
     .time-perks i { color:#fb923c; margin-top:2px; }
     .time-card .time-note { margin:0; color:#a1a1aa; font-size:10.5px; line-height:1.45; }
     .time-card .time-note + .time-note { margin-top:6px; }
-    @media(max-width:450px){ .admin-stats{grid-template-columns:1fr 1fr 1fr}.admin-stat strong{font-size:18px}.admin-page{padding:12px} }
+    @media(max-width:450px){ .admin-stats{grid-template-columns:1fr 1fr}.admin-stat strong{font-size:18px}.admin-page{padding:12px} }
     @media (max-width:599px) { .topbar { padding-left:40px; } } /* laisse la place au petit bouton admin en haut à gauche */
     @media (max-width:380px) { .brand { font-size:16px; } .top-btn { padding:7px 8px; font-size:10px; gap:4px; } .top-actions { gap:5px; } }
     @media (min-width:600px) { .feed { border-left:8px solid #18181b; border-right:8px solid #18181b; border-radius:28px 28px 0 0; } }
@@ -313,6 +313,7 @@
       <div class="admin-stat"><small>Vidéos</small><strong id="adminVideoCount">0</strong></div>
       <div class="admin-stat"><small>Utilisateurs locaux</small><strong id="adminUserCount">1</strong></div>
       <div class="admin-stat"><small>Avertissements</small><strong id="adminWarningCount">0</strong></div>
+      <div class="admin-stat"><small>Visiteurs en direct</small><strong id="adminLiveCount">–</strong></div>
     </div>
     <div class="admin-tabs">
       <button class="admin-tab active" data-admin-tab="upload">Upload</button>
@@ -350,6 +351,7 @@
     <input id="videoAuthor" type="text" placeholder="Beubeuland">
     <label for="ghToken">Clé GitHub (à coller une seule fois, elle reste enregistrée sur ce téléphone)</label>
     <input id="ghToken" type="text" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="hint" id="ghTokenSaved" style="margin:6px 0 0;color:#86efac"></p>
     <p class="hint" style="margin:6px 0 0">Pour créer la clé : appuie sur <a href="https://github.com/settings/tokens/new?scopes=public_repo&description=Beubeuland%20upload" target="_blank" rel="noopener" style="color:#fb923c">ce lien</a>, connecte-toi à GitHub, la case « public_repo » est déjà cochée, appuie sur « Generate token », puis copie la clé ici.</p>
     <label for="videoFile">Fichier(s) vidéo (un ou plusieurs, 90 Mo maximum chacun)</label>
     <input id="videoFile" type="file" accept="video/*" multiple>
@@ -392,6 +394,9 @@
   const DEV_CODE = 'sil55201';
   const VIP_PRICE_URL = 'https://buy.stripe.com/eVq4gy7q8gA260bc2Wew81f';
   const VERIFY_CHECKOUT_URL = 'https://europe-west1-beubeuland-77cab.cloudfunctions.net/verifyCheckout';
+  // Compteur de visiteurs en direct (service gratuit, sans compte) : chaque visiteur envoie un signe de vie, l’admin lit le nombre de personnes en ligne.
+  const LIVE_API_URL = 'https://live.alimad.co';
+  const LIVE_APP_ID = 'beubeuland-site';
   const feed = document.getElementById('feed');
   const paywall = document.getElementById('paywall');
   let allVideos = [];
@@ -843,8 +848,21 @@
   const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/' + GITHUB_REPO + '/' + GITHUB_BRANCH + '/';
   const UPLOAD_MAX_MB = 90;
   const GH_TOKEN_KEY = 'beubeuland_github_token';
-  function getGithubToken(){ try { return localStorage.getItem(GH_TOKEN_KEY) || ''; } catch(e){ return ''; } }
-  function setGithubToken(token){ try { if(token) localStorage.setItem(GH_TOKEN_KEY, token); else localStorage.removeItem(GH_TOKEN_KEY); } catch(e){} }
+  // La clé est gardée sur l'appareil à deux endroits : stockage du site + cookie de longue durée.
+  function readGithubTokenCookie(){
+    try { const m = document.cookie.match(/(?:^|; )beubeuland_github_token=([^;]+)/); return m ? decodeURIComponent(m[1]) : ''; } catch(e){ return ''; }
+  }
+  function getGithubToken(){
+    try { const v = localStorage.getItem(GH_TOKEN_KEY); if(v) return v; } catch(e){}
+    return readGithubTokenCookie();
+  }
+  function setGithubToken(token){
+    const value = String(token || '').trim();
+    try { if(value) localStorage.setItem(GH_TOKEN_KEY, value); else localStorage.removeItem(GH_TOKEN_KEY); } catch(e){}
+    try { document.cookie = GH_TOKEN_KEY + '=' + (value ? encodeURIComponent(value) : '') + '; max-age=' + (value ? 315360000 : 0) + '; path=/; SameSite=Lax'; } catch(e){}
+    const note = document.getElementById('ghTokenSaved');
+    if(note) note.textContent = value ? 'Clé enregistrée sur cet appareil ✓' : '';
+  }
   function isGithubVideo(v){ return !!(v && String(v.videoUrl || '').startsWith(GITHUB_RAW_BASE + GITHUB_MEDIA_DIR + '/')); }
   function githubHeaders(token){ return { 'Authorization':'Bearer ' + token, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json' }; }
   function b64EncodeUtf8(text){
@@ -961,6 +979,10 @@
   }
   const ghTokenInput = document.getElementById('ghToken');
   ghTokenInput.value = getGithubToken();
+  if(getGithubToken()) { const note = document.getElementById('ghTokenSaved'); if(note) note.textContent = 'Clé enregistrée sur cet appareil ✓'; }
+  // La clé est enregistrée dès qu'elle est collée, même si l'envoi échoue ensuite.
+  ghTokenInput.addEventListener('input', () => { const t = ghTokenInput.value.trim(); if(t.length > 20) setGithubToken(t); });
+  ghTokenInput.addEventListener('change', () => { const t = ghTokenInput.value.trim(); if(t) setGithubToken(t); });
   // « Envoyer sur la plateforme » : vidéo dans videos/ + entrée dans videos.json, via GitHub.
   document.getElementById('cloudUploadBtn').onclick = async () => {
     const files = selectedVideoFiles();
@@ -969,6 +991,7 @@
     const token = ghTokenInput.value.trim();
     const result = document.getElementById('uploadResult');
     const btn = document.getElementById('cloudUploadBtn');
+    if (token) setGithubToken(token);
     if (!files.length) { result.textContent='Sélectionne d’abord une ou plusieurs vidéos.'; result.style.color='#fb923c'; return; }
     if (!token) { result.textContent='Colle d’abord ta clé GitHub dans le champ prévu.'; result.style.color='#fb923c'; return; }
     const big = files.find(f => f.size > UPLOAD_MAX_MB * 1024 * 1024);
@@ -1041,12 +1064,33 @@
     const warnings=JSON.parse(localStorage.getItem('beubeuland_warnings')||'[]');
     document.getElementById('adminVideoCount').textContent=allVideos.length;
     document.getElementById('adminWarningCount').textContent=warnings.length;
+    refreshAdminLiveCount();
+  }
+  let adminLiveTimer=null;
+  async function refreshAdminLiveCount(){
+    const el=document.getElementById('adminLiveCount'); if(!el) return;
+    try{
+      const response=await fetch(`${LIVE_API_URL}/stats?app=${encodeURIComponent(LIVE_APP_ID)}`,{cache:'no-store'});
+      if(!response.ok) throw new Error('HTTP '+response.status);
+      const data=await response.json();
+      const value=Number(data.onlineCount);
+      if(!Number.isFinite(value)) throw new Error('Réponse invalide');
+      el.textContent=value;
+    }catch(error){ el.textContent='–'; }
+  }
+  // Signe de vie envoyé par chaque visiteur : le service compte la personne comme en ligne pendant 2 minutes.
+  function startLivePresence(){
+    const ping=()=>{ if(document.visibilityState==='visible') fetch(`${LIVE_API_URL}/ping?app=${encodeURIComponent(LIVE_APP_ID)}`,{cache:'no-store'}).catch(()=>{}); };
+    ping();
+    setInterval(ping, 30000);
+    document.addEventListener('visibilitychange', ping);
   }
   function openAdmin(){
     if(localStorage.getItem('beubeuland_devmode')!=='true'){devModal.classList.add('show');return;}
     adminPanel.classList.add('show'); updateAdminStats(); showAdminTab('upload');
+    clearInterval(adminLiveTimer); adminLiveTimer=setInterval(refreshAdminLiveCount,15000);
   }
-  function closeAdmin(){adminPanel.classList.remove('show');}
+  function closeAdmin(){adminPanel.classList.remove('show'); clearInterval(adminLiveTimer); adminLiveTimer=null;}
   function showAdminTab(tab){
     document.querySelectorAll('.admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
     if(tab==='upload') adminContent.innerHTML=`<div class="admin-card-title"><i class="fa-solid fa-cloud-arrow-up" style="color:#f97316"></i> Ajouter une vidéo</div><div style="padding:16px"><p class="hint" style="margin:0 0 15px">Choisis une ou plusieurs vidéos depuis ton téléphone, écris un titre, puis appuie sur « Envoyer sur la plateforme ». La première fois, il faut coller une clé GitHub (le lien pour la créer est dans la fenêtre). La vidéo part dans ton dépôt GitHub et apparaît dans le feed pour tous les visiteurs.</p><button class="orange-btn" id="adminOpenUpload" type="button"><i class="fa-solid fa-upload"></i> Ouvrir l’upload</button></div>`;
@@ -1063,6 +1107,7 @@
         const url = b.dataset.deleteGithub;
         const token = ghTokenInput.value.trim() || getGithubToken();
         if (!token) { toast('Colle ta clé GitHub dans l’upload pour pouvoir supprimer.'); return; }
+        setGithubToken(token);
         if (!confirm('Supprimer définitivement cette vidéo ?')) return;
         try {
           const rel = String(url).slice(GITHUB_RAW_BASE.length);
@@ -1302,6 +1347,7 @@
     refreshAccessGate();
     if(timeGate.classList.contains('show')) pauseAllVideos();
   }, 1000);
+  startLivePresence();
   initAgeGate();
 </script>
 </body>
